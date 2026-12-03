@@ -27,7 +27,7 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
-        body {
+        body { 
             background: var(--bg-color);
             color: var(--text-color);
             font-family: Arial, sans-serif;
@@ -166,7 +166,11 @@
             <button class="copy-btn" onclick="copyText('captionResult')">کپی 📋</button>
         </div>
     </div>
-
+<div class="history-section" style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+    <h3 style="color: var(--accent); font-size: 16px; margin-bottom: 10px;">📜 تاریخچه ایده‌ها</h3>
+    <ul id="historyList" style="list-style: none; padding: 0;"></ul>
+    <button class="copy-btn" onclick="clearHistory()" style="width: 100%; margin-top: 10px; background: #533483; opacity: 1;">پاک کردن تاریخچه</button>
+</div>
     <script>
         function toggleTheme() {
             document.body.classList.toggle("light-mode");
@@ -198,9 +202,10 @@
             document.getElementById("captionBox").style.display = "none";
 
             setTimeout(() => {
+                
                 document.getElementById("loading").style.display = "none";
                 
-                document.getElementById("titleResult").innerText = `رازهای ${topic} که هیچ‌کس بهت نمی‌گه!`;
+                document.getElementById("titleResult").innerText = `رازهای ${topic} که هیچ‌کس بهت نمیگه!`;
                 document.getElementById("hookResult").innerText = `اگه فکر می‌کنی ${topic} فقط یه تصمیم ساده‌ست، سخت در اشتباهی! این ویدیو رو ببین...`;
                 document.getElementById("captionResult").innerText = `همه چیز درباره ${topic} 🎯\nبرای اطلاعات بیشتر، این ویدیو رو تا آخر ببین. 👇\n#${topic.replace(/\s/g, '')} #آموزش #مشاوره`;
 
@@ -209,6 +214,40 @@
                 document.getElementById("captionBox").style.display = "block";
             }, 1000);
         }
+
+    saveToHistory(topic, document.getElementById("titleResult").innerText, document.getElementById("hookResult").innerText, document.getElementById("captionResult").innerText);
+}
+
+function loadHistory() {
+    const history = JSON.parse(localStorage.getItem("contentHistory")) || [];
+    const historyList = document.getElementById("historyList");
+    if(!historyList) return;
+    historyList.innerHTML = "";
+    
+    history.forEach((item) => {
+        const li = document.createElement("li");
+        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; cursor: pointer;";
+        li.innerHTML = `<span style="color: var(--accent); font-weight: bold;">${item.topic}:</span> ${item.title}`;
+        historyList.appendChild(li);
+    });
+}
+
+function saveToHistory(topic, title, hook, caption) {
+    const history = JSON.parse(localStorage.getItem("contentHistory")) || [];
+    history.unshift({ topic, title, hook, caption });
+    if (history.length > 10) history.pop();
+    localStorage.setItem("contentHistory", JSON.stringify(history));
+    loadHistory();
+}
+
+function clearHistory() {
+    if (confirm("مطمئنی می‌خوای تاریخچه رو پاک کنی؟")) {
+        localStorage.removeItem("contentHistory");
+        loadHistory();
+    }
+}
+
+loadHistory();
     </script>
 </body>
 </html>
