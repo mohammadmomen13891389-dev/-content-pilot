@@ -190,17 +190,20 @@
     <h3 style="color: #fdcb6e; font-size: 16px; margin-bottom: 10px;">⭐ ایده‌های ذخیره شده</h3>
     <ul id="favoritesList" style="list-style: none; padding: 0; margin-bottom: 10px;"></ul>
     <button class="copy-btn" onclick="loadFavorites()" style="width: 100%; background: #fdcb6e; color: #1a1a2e; opacity: 1;">نمایش ایده‌های ذخیره شده</button>
+    <button class="copy-btn" onclick="clearFavorites()" style="width: 100%; background: #e94560; color: white; opacity: 1; margin-top: 5px;">🗑️ پاک کردن ذخیره‌ها</button>
     </div>
 </div>
     <script>
         function toggleTheme() {
-            document.body.classList.toggle("light-mode");
-            const icon = document.getElementById("themeIcon");
-            if (document.body.classList.contains("light-mode")) {
-                icon.innerText = "☀️";
-            } else {
-                icon.innerText = "🌙";
-            }
+    document.body.classList.toggle("light-mode");
+    const icon = document.getElementById("themeIcon");
+    if (document.body.classList.contains("light-mode")) {
+        icon.innerText = "☀️";
+        localStorage.setItem("theme", "light");
+    } else {
+        icon.innerText = "🌙";
+        localStorage.setItem("theme", "dark");
+    }
         }
 
         function copyText(elementId) {
@@ -243,18 +246,18 @@ function randomIdea() {
 }
 
 // تابع ذخیره ایده (Favorite)
-function saveFavorite(topic, title, hook, caption) {
+function saveFavorite(topic, content) {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
     
-    const isDuplicate = favorites.some(f => f.topic === topic && f.title === title);
+    const isDuplicate = favorites.some(f => f.content === content);
     if (isDuplicate) {
-        alert("این ایده قبلاً ذخیره شده!");
+        alert("این بخش قبلاً ذخیره شده!");
         return;
     }
 
-    favorites.unshift({ topic, title, hook, caption });
+    favorites.unshift({ topic, content });
     localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
-    alert("⭐ ایده با موفقیت ذخیره شد!");
+    alert("⭐ با موفقیت ذخیره شد!");
 }
 // تابعی برای نمایش ایده‌های ذخیره شده
 function loadFavorites() {
@@ -272,24 +275,33 @@ function loadFavorites() {
     favorites.forEach((item) => {
         const li = document.createElement("li");
         li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border-right: 3px solid #fdcb6e;";
-        li.innerHTML = `<span style="color: #fdcb6e; font-weight: bold;">${item.topic}:</span> ${item.title}`;
+        li.innerHTML = `<span style="color: #fdcb6e; font-weight: bold;">${item.topic}:</span> ${item.content}`;
         favList.appendChild(li);
     });
 }
-// تابعی که با زدن دکمه ستاره اجرا میشه
-function saveCurrentIdea() {
-    const topic = document.getElementById("topicInput").value;
-    const title = document.getElementById("titleResult").innerText;
-    const hook = document.getElementById("hookResult").innerText;
-    const caption = document.getElementById("captionResult").innerText;
 
-    if (!title || title === "نتیجه") {
+function clearFavorites() {
+    if (confirm("مطمئنی می‌خوای همه ذخیره‌ها رو پاک کنی؟")) {
+        localStorage.removeItem("favoriteIdeas");
+        loadFavorites();
+    }
+}
+// تابعی که با زدن دکمه ستاره اجرا میشه
+function saveCurrentIdea(type) {
+    const topic = document.getElementById("topicInput").value;
+    let contentToSave = "";
+    
+    if (type === 'title') contentToSave = document.getElementById("titleResult").innerText;
+    else if (type === 'hook') contentToSave = document.getElementById("hookResult").innerText;
+    else if (type === 'caption') contentToSave = document.getElementById("captionResult").innerText;
+
+    if (!contentToSave || contentToSave === "نتیجه") {
         alert("اول یه ایده بساز بعد ذخیره کن!");
         return;
     }
 
-    saveFavorite(topic, title, hook, caption);
-        }
+    saveFavorite(topic, contentToSave);
+}
 function loadHistory() {
     const history = JSON.parse(localStorage.getItem("contentHistory")) || [];
     const historyList = document.getElementById("historyList");
@@ -310,8 +322,7 @@ function saveToHistory(topic, title, hook, caption) {
     if (history.length > 10) history.pop();
     localStorage.setItem("contentHistory", JSON.stringify(history));
     loadHistory();
-}
-
+    
 function clearHistory() {
     if (confirm("مطمئنی می‌خوای تاریخچه رو پاک کنی؟")) {
         localStorage.removeItem("contentHistory");
@@ -320,6 +331,14 @@ function clearHistory() {
 }
 
 loadHistory();
+    // ذخیره و لود تم
+const savedTheme = localStorage.getItem("theme");
+if (savedTheme === "light") {
+    document.body.classList.add("light-mode");
+    document.getElementById("themeIcon").innerText = "☀️";
+} else {
+    document.getElementById("themeIcon").innerText = "🌙";
+}
     </script>
 </body>
 </html>
