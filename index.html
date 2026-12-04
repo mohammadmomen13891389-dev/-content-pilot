@@ -194,7 +194,7 @@
     </div>
 </div>
     <script>
-        function toggleTheme() {
+    function toggleTheme() {
     document.body.classList.toggle("light-mode");
     const icon = document.getElementById("themeIcon");
     if (document.body.classList.contains("light-mode")) {
@@ -204,14 +204,15 @@
         icon.innerText = "🌙";
         localStorage.setItem("theme", "dark");
     }
-        }
+}
 
-        function copyText(elementId) {
-            const text = document.getElementById(elementId).innerText;
-            navigator.clipboard.writeText(text).then(() => {
-                alert("✅ متن کپی شد!");
-            });
-        }
+function copyText(elementId) {
+    const text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert("✅ متن کپی شد!");
+    });
+}
+
 function generateContent() {
     const topic = document.getElementById("topicInput").value;
     if (topic.trim() === "") {
@@ -227,9 +228,9 @@ function generateContent() {
     setTimeout(() => {
         document.getElementById("loading").style.display = "none";
         
-        document.getElementById("titleResult").innerText = `رازهای ${topic} که هیچ‌کس بهت نمی‌گه!`;
-        document.getElementById("hookResult").innerText = `اگه فکر می‌کنی ${topic} فقط یه تصمیم ساده‌ست، سخت در اشتباهی! این ویدیو رو ببین...`;
-        document.getElementById("captionResult").innerText = `همه چیز درباره ${topic} 🎯برای اطلاعات بیشتر، این ویدیو رو تا آخر ببین. 👇#${topic.replace(/\s/g, '')} #آموزش #مشاوره`;
+        document.getElementById("titleResult").innerText = "رازهای " + topic + " که هیچ‌کس بهت نمی‌گه!";
+        document.getElementById("hookResult").innerText = "اگه فکر می‌کنی " + topic + " فقط یه تصمیم ساده‌ست، سخت در اشتباهی! این ویدیو رو ببین...";
+        document.getElementById("captionResult").innerText = "همه چیز درباره " + topic + " 🎯برای اطلاعات بیشتر، این ویدیو رو تا آخر ببین. 👇#" + topic.replace(/\s/g, '') + " #آموزش #مشاوره";
 
         document.getElementById("titleBox").style.display = "block";
         document.getElementById("hookBox").style.display = "block";
@@ -238,32 +239,43 @@ function generateContent() {
         saveToHistory(topic, document.getElementById("titleResult").innerText, document.getElementById("hookResult").innerText, document.getElementById("captionResult").innerText);
     }, 1000);
 }
-// تابع ایده تصادفی
+
 function randomIdea() {
     const ideas = ["انتخاب رشته", "برنامه‌نویسی", "هوش مصنوعی", "کنکور", "یادگیری زبان", "کریپتوکارنسی", "موفقیت شخصی", "شروع کسب و کار"];
     const random = ideas[Math.floor(Math.random() * ideas.length)];
     document.getElementById("topicInput").value = random;
 }
 
-// تابع ذخیره ایده (Favorite)
+function saveCurrentIdea(type) {
+    const topic = document.getElementById("topicInput").value;
+    let contentToSave = "";
+    
+    if (type === 'title') contentToSave = document.getElementById("titleResult").innerText;
+    else if (type === 'hook') contentToSave = document.getElementById("hookResult").innerText;
+    else if (type === 'caption') contentToSave = document.getElementById("captionResult").innerText;
+
+    if (!contentToSave || contentToSave === "نتیجه") {
+        alert("اول یه ایده بساز بعد ذخیره کن!");
+        return;
+    }
+    saveFavorite(topic, contentToSave);
+}
+
 function saveFavorite(topic, content) {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
-    
     const isDuplicate = favorites.some(f => f.content === content);
     if (isDuplicate) {
         alert("این بخش قبلاً ذخیره شده!");
         return;
     }
-
     favorites.unshift({ topic, content });
     localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
     alert("⭐ با موفقیت ذخیره شد!");
 }
-// تابعی برای نمایش ایده‌های ذخیره شده
+
 function loadFavorites() {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
     const favList = document.getElementById("favoritesList");
-    
     if (!favList) return;
     favList.innerHTML = "";
 
@@ -286,22 +298,7 @@ function clearFavorites() {
         loadFavorites();
     }
 }
-// تابعی که با زدن دکمه ستاره اجرا میشه
-function saveCurrentIdea(type) {
-    const topic = document.getElementById("topicInput").value;
-    let contentToSave = "";
-    
-    if (type === 'title') contentToSave = document.getElementById("titleResult").innerText;
-    else if (type === 'hook') contentToSave = document.getElementById("hookResult").innerText;
-    else if (type === 'caption') contentToSave = document.getElementById("captionResult").innerText;
 
-    if (!contentToSave || contentToSave === "نتیجه") {
-        alert("اول یه ایده بساز بعد ذخیره کن!");
-        return;
-    }
-
-    saveFavorite(topic, contentToSave);
-}
 function loadHistory() {
     const history = JSON.parse(localStorage.getItem("contentHistory")) || [];
     const historyList = document.getElementById("historyList");
@@ -310,7 +307,7 @@ function loadHistory() {
     
     history.forEach((item) => {
         const li = document.createElement("li");
-        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; cursor: pointer;";
+        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px;";
         li.innerHTML = `<span style="color: var(--accent); font-weight: bold;">${item.topic}:</span> ${item.title}`;
         historyList.appendChild(li);
     });
@@ -322,7 +319,8 @@ function saveToHistory(topic, title, hook, caption) {
     if (history.length > 10) history.pop();
     localStorage.setItem("contentHistory", JSON.stringify(history));
     loadHistory();
-    
+}
+
 function clearHistory() {
     if (confirm("مطمئنی می‌خوای تاریخچه رو پاک کنی؟")) {
         localStorage.removeItem("contentHistory");
@@ -331,14 +329,15 @@ function clearHistory() {
 }
 
 loadHistory();
-    // ذخیره و لود تم
+loadFavorites();
+
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme === "light") {
     document.body.classList.add("light-mode");
     document.getElementById("themeIcon").innerText = "☀️";
 } else {
     document.getElementById("themeIcon").innerText = "🌙";
-}
+            }
     </script>
 </body>
 </html>
