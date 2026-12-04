@@ -130,7 +130,21 @@
         }
 
         .copy-btn:hover { opacity: 1; background: var(--primary); color: white; }
-
+        .save-btn {
+    background: transparent;
+    color: #fdcb6e;
+    border: 1px solid #fdcb6e;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-right: 5px;
+    transition: all 0.3s;
+}
+.save-btn:hover {
+    background: #fdcb6e;
+    color: #1a1a2e;
+}
         #loading { display: none; text-align: center; color: var(--accent); margin-bottom: 15px; font-weight: bold; }
     </style>
 </head>
@@ -145,6 +159,7 @@
         <p>موضوعت رو بنویس تا برات ایده بسازم!</p>
         
         <input type="text" id="topicInput" placeholder="مثلاً: انتخاب رشته">
+        <button class="copy-btn" onclick="randomIdea()" style="width: 100%; margin-bottom: 15px; background: #fdcb6e; color: #1a1a2e; font-weight: bold; opacity: 1;">🎲 یه موضوع تصادفی بده!</button>
         <button class="main-btn" onclick="generateContent()">ایده بساز!</button>
         <div id="loading">⏳ در حال ساخت ایده...</div>
 
@@ -152,24 +167,30 @@
             <h3>💡 تیتر جذاب:</h3>
             <p id="titleResult"></p>
             <button class="copy-btn" onclick="copyText('titleResult')">کپی 📋</button>
+            <button class="save-btn" onclick="saveCurrentIdea()">⭐</button>
         </div>
-
         <div class="result-box" style="display:none;" id="hookBox">
             <h3>🎣 قلاب (Hook):</h3>
             <p id="hookResult"></p>
             <button class="copy-btn" onclick="copyText('hookResult')">کپی 📋</button>
+            <button class="save-btn" onclick="saveCurrentIdea()">⭐</button>
         </div>
-
         <div class="result-box" style="display:none;" id="captionBox">
             <h3>📝 کپشن و هشتگ:</h3>
             <p id="captionResult"></p>
             <button class="copy-btn" onclick="copyText('captionResult')">کپی 📋</button>
+            <button class="save-btn" onclick="saveCurrentIdea()">⭐</button>
         </div>
     </div>
 <div class="history-section" style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
     <h3 style="color: var(--accent); font-size: 16px; margin-bottom: 10px;">📜 تاریخچه ایده‌ها</h3>
     <ul id="historyList" style="list-style: none; padding: 0;"></ul>
     <button class="copy-btn" onclick="clearHistory()" style="width: 100%; margin-top: 10px; background: #533483; opacity: 1;">پاک کردن تاریخچه</button>
+    <div class="history-section" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+    <h3 style="color: #fdcb6e; font-size: 16px; margin-bottom: 10px;">⭐ ایده‌های ذخیره شده</h3>
+    <ul id="favoritesList" style="list-style: none; padding: 0; margin-bottom: 10px;"></ul>
+    <button class="copy-btn" onclick="loadFavorites()" style="width: 100%; background: #fdcb6e; color: #1a1a2e; opacity: 1;">نمایش ایده‌های ذخیره شده</button>
+    </div>
 </div>
     <script>
         function toggleTheme() {
@@ -214,7 +235,61 @@ function generateContent() {
         saveToHistory(topic, document.getElementById("titleResult").innerText, document.getElementById("hookResult").innerText, document.getElementById("captionResult").innerText);
     }, 1000);
 }
+// تابع ایده تصادفی
+function randomIdea() {
+    const ideas = ["انتخاب رشته", "برنامه‌نویسی", "هوش مصنوعی", "کنکور", "یادگیری زبان", "کریپتوکارنسی", "موفقیت شخصی", "شروع کسب و کار"];
+    const random = ideas[Math.floor(Math.random() * ideas.length)];
+    document.getElementById("topicInput").value = random;
+}
 
+// تابع ذخیره ایده (Favorite)
+function saveFavorite(topic, title, hook, caption) {
+    const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
+    
+    const isDuplicate = favorites.some(f => f.topic === topic && f.title === title);
+    if (isDuplicate) {
+        alert("این ایده قبلاً ذخیره شده!");
+        return;
+    }
+
+    favorites.unshift({ topic, title, hook, caption });
+    localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
+    alert("⭐ ایده با موفقیت ذخیره شد!");
+}
+// تابعی برای نمایش ایده‌های ذخیره شده
+function loadFavorites() {
+    const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
+    const favList = document.getElementById("favoritesList");
+    
+    if (!favList) return;
+    favList.innerHTML = "";
+
+    if (favorites.length === 0) {
+        favList.innerHTML = "<li style='text-align:center; color:var(--text-color); opacity:0.7; font-size:14px;'>هنوز هیچ ایده‌ای ذخیره نکردی!</li>";
+        return;
+    }
+
+    favorites.forEach((item) => {
+        const li = document.createElement("li");
+        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border-right: 3px solid #fdcb6e;";
+        li.innerHTML = `<span style="color: #fdcb6e; font-weight: bold;">${item.topic}:</span> ${item.title}`;
+        favList.appendChild(li);
+    });
+}
+// تابعی که با زدن دکمه ستاره اجرا میشه
+function saveCurrentIdea() {
+    const topic = document.getElementById("topicInput").value;
+    const title = document.getElementById("titleResult").innerText;
+    const hook = document.getElementById("hookResult").innerText;
+    const caption = document.getElementById("captionResult").innerText;
+
+    if (!title || title === "نتیجه") {
+        alert("اول یه ایده بساز بعد ذخیره کن!");
+        return;
+    }
+
+    saveFavorite(topic, title, hook, caption);
+        }
 function loadHistory() {
     const history = JSON.parse(localStorage.getItem("contentHistory")) || [];
     const historyList = document.getElementById("historyList");
