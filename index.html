@@ -215,11 +215,7 @@ function copyText(elementId) {
 
 function generateContent() {
     const topic = document.getElementById("topicInput").value;
-    if (topic.trim() === "") {
-        alert("لطفاً اول یه موضوع بنویس!");
-        return;
-    }
-
+    if (topic.trim() === "") { alert("لطفاً اول یه موضوع بنویس!"); return; }
     document.getElementById("loading").style.display = "block";
     document.getElementById("titleBox").style.display = "none";
     document.getElementById("hookBox").style.display = "none";
@@ -227,66 +223,45 @@ function generateContent() {
 
     setTimeout(() => {
         document.getElementById("loading").style.display = "none";
-        
         document.getElementById("titleResult").innerText = "رازهای " + topic + " که هیچ‌کس بهت نمی‌گه!";
         document.getElementById("hookResult").innerText = "اگه فکر می‌کنی " + topic + " فقط یه تصمیم ساده‌ست، سخت در اشتباهی! این ویدیو رو ببین...";
-        document.getElementById("captionResult").innerText = "همه چیز درباره " + topic + " 🎯برای اطلاعات بیشتر، این ویدیو رو تا آخر ببین. 👇#" + topic.replace(/\s/g, '') + " #آموزش #مشاوره";
-
+        document.getElementById("captionResult").innerText = "همه چیز درباره " + topic + " 🎯برای اطلاعات بیشتر، این ویدیو رو تا آخر ببین. 👇\n#" + topic.replace(/\s/g, '') + " #آموزش #مشاوره";
         document.getElementById("titleBox").style.display = "block";
         document.getElementById("hookBox").style.display = "block";
         document.getElementById("captionBox").style.display = "block";
-
         saveToHistory(topic, document.getElementById("titleResult").innerText, document.getElementById("hookResult").innerText, document.getElementById("captionResult").innerText);
     }, 1000);
 }
 
 function randomIdea() {
-    const ideas = ["انتخاب رشته", "برنامه‌نویسی", "هوش مصنوعی", "کنکور", "یادگیری زبان", "کریپتوکارنسی", "موفقیت شخصی", "شروع کسب و کار"];
-    const random = ideas[Math.floor(Math.random() * ideas.length)];
-    document.getElementById("topicInput").value = random;
+    const ideas = ["انتخاب رشته", "برنامه‌نویسی", "هوش مصنوعی", "کنکور"];
+    document.getElementById("topicInput").value = ideas[Math.floor(Math.random() * ideas.length)];
 }
 
-    function saveCurrentIdea(type) {
+function saveCurrentIdea(type) {
     let contentToSave = "";
-    
-    if (type === 'title') {
-        contentToSave = document.getElementById("titleResult").textContent;
-    } else if (type === 'hook') {
-        contentToSave = document.getElementById("hookResult").textContent;
-    } else if (type === 'caption') {
-        contentToSave = document.getElementById("captionResult").textContent;
-    }
+    if (type === 'title') contentToSave = document.getElementById("titleResult").innerText;
+    else if (type === 'hook') contentToSave = document.getElementById("hookResult").innerText;
+    else if (type === 'caption') contentToSave = document.getElementById("captionResult").innerText;
 
-    if (!contentToSave || contentToSave.trim() === "") {
+    if (!contentToSave || contentToSave.trim() === "" || contentToSave === "نتیجه") {
         alert("اول یه ایده بساز بعد ذخیره کن!");
         return;
     }
-
-    // اینجا مستقیماً ذخیره می‌کنیم
-    let favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
-    let topic = document.getElementById("topicInput").value || "بدون موضوع";
-    
-    favorites.unshift({ topic: topic, content: contentToSave });
-    localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
-    
-    alert("⭐ ایده با موفقیت ذخیره شد!");
-    loadFavorites(); // لیست رو آپدیت می‌کنه
-    }
-
     const topic = document.getElementById("topicInput").value || "بدون موضوع";
     saveFavorite(topic, contentToSave);
-    }
-        
-    function saveFavorite(topic, content) {
+}
+
+function saveFavorite(topic, content) {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
-    const isDuplicate = favorites.some(f => f.content === content);
-    if (isDuplicate) {
+    if (favorites.some(f => f.content === content)) {
         alert("این بخش قبلاً ذخیره شده!");
         return;
     }
     favorites.unshift({ topic, content });
     localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
     alert("⭐ با موفقیت ذخیره شد!");
+    loadFavorites();
 }
 
 function loadFavorites() {
@@ -294,15 +269,13 @@ function loadFavorites() {
     const favList = document.getElementById("favoritesList");
     if (!favList) return;
     favList.innerHTML = "";
-
     if (favorites.length === 0) {
-        favList.innerHTML = "<li style='text-align:center; color:var(--text-color); opacity:0.7; font-size:14px;'>هنوز هیچ ایده‌ای ذخیره نکردی!</li>";
+        favList.innerHTML = "<li style='text-align:center; opacity:0.7; font-size:14px;'>هنوز هیچ ایده‌ای ذخیره نکردی!</li>";
         return;
     }
-
     favorites.forEach((item) => {
         const li = document.createElement("li");
-        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border-right: 3px solid #fdcb6e;";
+        li.style.cssText = "background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; border-right: 3px solid #fdcb6e;";
         li.innerHTML = `<span style="color: #fdcb6e; font-weight: bold;">${item.topic}:</span> ${item.content}`;
         favList.appendChild(li);
     });
@@ -320,11 +293,10 @@ function loadHistory() {
     const historyList = document.getElementById("historyList");
     if(!historyList) return;
     historyList.innerHTML = "";
-    
     history.forEach((item) => {
         const li = document.createElement("li");
-        li.style.cssText = "background: var(--input-bg); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px;";
-        li.innerHTML = `<span style="color: var(--accent); font-weight: bold;">${item.topic}:</span> ${item.title}`;
+        li.style.cssText = "background: rgba(255,255,255,0.1); padding: 10px; border-radius: 10px; margin-bottom: 8px; font-size: 14px;";
+        li.innerHTML = `<span style="color: #fdcb6e; font-weight: bold;">${item.topic}:</span> ${item.title}`;
         historyList.appendChild(li);
     });
 }
@@ -346,14 +318,13 @@ function clearHistory() {
 
 loadHistory();
 loadFavorites();
-
 const savedTheme = localStorage.getItem("theme");
 if (savedTheme === "light") {
     document.body.classList.add("light-mode");
     document.getElementById("themeIcon").innerText = "☀️";
 } else {
     document.getElementById("themeIcon").innerText = "🌙";
-            }
+        }
     </script>
 </body>
 </html>
