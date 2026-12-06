@@ -262,6 +262,17 @@ function randomIdea() {
         return;
     }
 
+    // اینجا مستقیماً ذخیره می‌کنیم
+    let favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
+    let topic = document.getElementById("topicInput").value || "بدون موضوع";
+    
+    favorites.unshift({ topic: topic, content: contentToSave });
+    localStorage.setItem("favoriteIdeas", JSON.stringify(favorites));
+    
+    alert("⭐ ایده با موفقیت ذخیره شد!");
+    loadFavorites(); // لیست رو آپدیت می‌کنه
+    }
+
     const topic = document.getElementById("topicInput").value || "بدون موضوع";
     saveFavorite(topic, contentToSave);
     }
