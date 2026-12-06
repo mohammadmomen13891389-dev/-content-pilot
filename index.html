@@ -246,10 +246,9 @@ function randomIdea() {
     document.getElementById("topicInput").value = random;
 }
 
-        function saveCurrentIdea(type) {
-    const topic = document.getElementById("topicInput").value || "بدون موضوع";
+    function saveCurrentIdea(type) {
     let contentToSave = "";
-
+    
     if (type === 'title') {
         contentToSave = document.getElementById("titleResult").textContent;
     } else if (type === 'hook') {
@@ -258,15 +257,16 @@ function randomIdea() {
         contentToSave = document.getElementById("captionResult").textContent;
     }
 
-    if (!contentToSave || contentToSave.trim() === "" || contentToSave === "نتیجه") {
+    if (!contentToSave || contentToSave.trim() === "") {
         alert("اول یه ایده بساز بعد ذخیره کن!");
         return;
     }
 
+    const topic = document.getElementById("topicInput").value || "بدون موضوع";
     saveFavorite(topic, contentToSave);
-        }
-
-function saveFavorite(topic, content) {
+    }
+        
+    function saveFavorite(topic, content) {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
     const isDuplicate = favorites.some(f => f.content === content);
     if (isDuplicate) {
