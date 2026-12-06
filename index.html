@@ -246,20 +246,25 @@ function randomIdea() {
     document.getElementById("topicInput").value = random;
 }
 
-function saveCurrentIdea(type) {
-    const topic = document.getElementById("topicInput").value;
+        function saveCurrentIdea(type) {
+    const topic = document.getElementById("topicInput").value || "بدون موضوع";
     let contentToSave = "";
-    
-    if (type === 'title') contentToSave = document.getElementById("titleResult").innerText;
-    else if (type === 'hook') contentToSave = document.getElementById("hookResult").innerText;
-    else if (type === 'caption') contentToSave = document.getElementById("captionResult").innerText;
 
-    if (!contentToSave || contentToSave === "نتیجه") {
+    if (type === 'title') {
+        contentToSave = document.getElementById("titleResult").textContent;
+    } else if (type === 'hook') {
+        contentToSave = document.getElementById("hookResult").textContent;
+    } else if (type === 'caption') {
+        contentToSave = document.getElementById("captionResult").textContent;
+    }
+
+    if (!contentToSave || contentToSave.trim() === "" || contentToSave === "نتیجه") {
         alert("اول یه ایده بساز بعد ذخیره کن!");
         return;
     }
+
     saveFavorite(topic, contentToSave);
-}
+        }
 
 function saveFavorite(topic, content) {
     const favorites = JSON.parse(localStorage.getItem("favoriteIdeas")) || [];
